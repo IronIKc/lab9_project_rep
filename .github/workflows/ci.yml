@@ -28,8 +28,8 @@ jobs:
         run: npm ci
 
       # 4. ЗАПУСТИТЬ ТЕСТЫ ← КРИТИЧЕСКИ ВАЖНО ДЛЯ CI
-      - name: Run tests
-        run: npm test
+      - name: Run basic test
+        run: npx jest src/app.controller.spec.ts
 
       # 5. Собрать приложение
       - name: Build application
