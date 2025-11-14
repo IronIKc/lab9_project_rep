@@ -1,17 +1,40 @@
 # .github/workflows/ci.yml
 name: CI Pipeline
 
-on: [push]
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
 
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # 1. Получить код
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2. Настроить Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
-      - run: docker build . --file Dockerfile --tag nestjs-app:latest
+          cache: 'npm'
+
+      # 3. Установить зависимости
+      - name: Install dependencies
+        run: npm ci
+
+      # 4. ЗАПУСТИТЬ ТЕСТЫ ← КРИТИЧЕСКИ ВАЖНО ДЛЯ CI
+      - name: Run tests
+        run: npm test
+
+      # 5. Собрать приложение
+      - name: Build application
+        run: npm run build
+
+      # 6. Собрать Docker-образ (без отправки)
+      - name: Build Docker image
+        run: docker build -t nestjs-app .
